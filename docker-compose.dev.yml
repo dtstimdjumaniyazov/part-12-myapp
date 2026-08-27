@@ -1,0 +1,35 @@
+services:
+  frontend:
+    image: bloglist-frontend-dev
+    build:
+      context: ./frontend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./frontend:/usr/src/app
+
+  backend:
+    image: bloglist-backend-dev
+    build:
+      context: .
+      dockerfile: dev.Dockerfile
+    volumes:
+      - .:/usr/src/app
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/blog
+      - PORT=3001
+      - SECRET=devsecret
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo
+
+  nginx:
+    image: nginx:1.29
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    depends_on:
+      - frontend
+      - backend

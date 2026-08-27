@@ -1,0 +1,33 @@
+services:
+  frontend:
+    image: bloglist-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+  backend:
+    # Reuses the existing production Dockerfile at the repo root
+    # (also used for the Fly.io deployment), instead of duplicating it.
+    image: bloglist-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/blog
+      - PORT=3001
+      - SECRET=productionsecret
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo
+
+  nginx:
+    image: nginx:1.29
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    depends_on:
+      - frontend
+      - backend
